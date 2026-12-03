@@ -1,0 +1,73 @@
+---
+title: "Health Insurence Visuals"
+author: "Stella Oelerich"
+date: "2026-10-09"
+output: html_document
+---
+
+Setup
+```{r}
+library(dplyr)
+library(janitor)
+library(ggplot2)
+```
+
+```{r}
+insurance <- read.csv("insurance.csv")
+```
+
+Reference 
+https://www.kaggle.com/datasets/mosapabdelghany/medical-insurance-cost-dataset 
+
+```{r}
+insurance <- read.csv("insurance.csv") %>%
+  na.omit() %>% remove_empty()
+  as.factor(insurance$smoker)
+```
+
+Explanation
+The graph below shows the relationship of BMI and smoking status of adults across the United States. Smokers are represented in red while nonsmokers are marked in blue. This graph makes it easy to compare insurance cost among the two groups of smoking status and weather BMI changes the costs.
+
+
+```{r}
+smokers <- subset(insurance, smoker == "yes")
+nonsmokers <- subset(insurance, smoker == "no")
+
+plot(nonsmokers$bmi, nonsmokers$charges,
+     col = "blue",
+     pch = 19,
+     main = "BMI vs. Insurance Charges",
+     xlab = "BMI",
+     ylab = "Insurance Charges ($)")
+
+points(smokers$bmi, smokers$charges,
+       col = "red",
+       pch = 19)
+
+legend("topright",
+       legend = c("Nonsmokers", "Smokers"),
+       col = c("blue", "red"),
+       pch = 19)
+```
+
+Explanation
+The box plot below compares insurance cost and smoking status among adults across the United States. Smokers are shown in red while nonsmokers are shown in blue. The graph shows difference in median insurance and variations among the two groups. 
+
+```{r}
+ggplot(insurance, aes(smoker, charges, fill = smoker)) + 
+  geom_boxplot() +
+   scale_x_discrete(labels = c("Smoker", "Nonsmoker"))+
+   scale_fill_manual(values = c("yes" = "blue",
+                              "no" = "red")) +
+  labs(title = "Insurance Charges by Smoking Status (United States)", 
+       x = "Smoking Status", 
+       y = "Insurance Charges ($)"
+       ) +
+  theme(legend.position = "none")
+```
+Response from feedback
+Two things I changed in my project from Dr. Waldrop was I changed my boxplot into a ggplot, because it would be easier to change the x-axis labels. My next change was I cleaned my data before creating me graphs, in order to make everything neat, and organized. 
+From my peers I started off by making sure the colors where cohesive between the two graphs, meaning red was always smoker and blue was always nonsmokers. The next change of the graphs was I made sure to make my x-axis labels smoker and nonsmoker instead of yes and no for the smoking status. My peers suggested this and I think it makes everything neater. Lastly from my peers they suggestiveness I move the legend in my scatter blot to the top right instead of top left because it was covering some of the points, I though that was a good correction becasue now the reader can see all the points. 
+
+AI usage 
+Gemini was used to give me hints on how to correct a certain line of code, lines 59 and 60 kept coming up as error and my peers couldn't figure it out. We ended up asking AI to give us a hint or tell us where to look. We ended up figuring out we were using the wrong functions for changing the color of the two box plots. 

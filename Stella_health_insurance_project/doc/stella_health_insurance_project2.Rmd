@@ -1,0 +1,94 @@
+---
+title: "Health Insurence Visuals Project 2"
+author: "Stella Oelerich"
+date: "2026-11-20"
+output: html_document
+---
+
+## Setup
+```{r setup}
+library(dplyr) #organizes and works with data
+library(janitor) #cleans data set
+library(ggplot2) #used to create the graphs 
+```
+
+## Loading and Cleaning Data
+
+Reference 
+https://www.kaggle.com/datasets/mosapabdelghany/medical-insurance-cost-dataset 
+
+#clean data removes rows with empty values and columes and rows that are completely empty
+```{r}
+insurance <- read.csv("../data/insurance.csv") %>%
+  na.omit() %>%
+  remove_empty(which = c("rows", "cols")) %>%
+  mutate(
+    smoker = as.factor(smoker) # change smoker column into a factor
+  )
+  
+  
+  insurance_plot2 <- data.frame()
+
+
+for (x in c("yes", "no")) {
+ group <- subset(insurance, smoker == x)
+  #seperate the data set into smokers and nonsmoker
+  if (x== "yes"){
+     group$group_color <- "smoker"
+   }else {
+     group$group_color <- "non-smoker"
+   }
+ insurance_plot2<- rbind(insurance_plot2 , group)
+}
+
+```
+
+The cleaning of the dataset is necessary to remove all the empty colums and rows from the data wet so there are no gaps when the data is used to create visuals. This process makes everything look more organized and clean. 
+
+Explanation
+The graph below shows the relationship of BMI and smoking status of adults across the United States. Smokers are represented in red while nonsmokers are marked in blue. This graph makes it easy to compare insurance cost among the two groups of smoking status and weather BMI changes the costs.
+
+```{r}
+#create scatter plot comparing BMI and insurance charges
+ggplot(insurance, aes(x = bmi, y = charges, color = smoker)) +
+  geom_point() +
+  labs(
+    title = "BMI vs. Insurance Charges",
+    x = "BMI",
+    y = "Insurance Charges ($)",
+    color = "Smoking Status"
+  ) +
+ #assign red to smoker and blue to nonsmokers
+   scale_color_manual(
+    values = c("yes" = "red", "no" = "blue"),
+    labels = c("yes" = "Smokers", "no" = "Nonsmokers")
+  )
+#save the scatter plot as a PDF for poster
+ggsave("../results/vis1.pdf", width = 10, height = 7
+       )
+```
+
+Explanation
+The box plot below compares insurance cost and smoking status among adults across the United States. Smokers are shown in red while nonsmokers are shown in blue. The graph shows difference in median insurance and variations among the two groups. 
+
+```{r}
+#box plot is used to compare smoking status and insurance charges across the United States
+
+ggplot(insurance_plot2, aes (x= group_color, y= charges,
+                            fill = group_color))+
+  geom_boxplot()+
+  #assign blue to nonsmoker and red to nonsmokers
+  scale_fill_manual(values = c("blue", "red"), name = "Smoking status") +
+  labs( title ="Insurance Charges by Smoking Status (United States)", 
+        x = " ",
+y= "Insurance Charges ($)")
+
+#save the box plot as a PDF for poster
+ggsave("../results/vis2.pdf", width = 10, height = 7
+       )
+
+```
+
+
+
+
